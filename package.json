@@ -1,6 +1,6 @@
 {
   "name": "@bric/rex-content-processing",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "REX module defining content-processing infrastructure for tasks such as sanitizing sensitive data.",
   "keywords": [
     "extension",
@@ -36,7 +36,7 @@
     "release:tag": "node scripts/tag-release.mjs"
   },
   "dependencies": {
-    "@bric/rex-core": "github:bric-digital/rex-core#v0.1.0",
+    "@bric/rex-core": "github:bric-digital/rex-core#messaging-refactor",
     "@cdssnc/sanitize-pii": "^2.3.1",
     "@types/check-types": "^11.2.2",
     "check-types": "^11.2.3",

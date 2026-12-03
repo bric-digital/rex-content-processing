@@ -1,6 +1,16 @@
-import { REXConfiguration } from '@bric/rex-core/common'
+import { REXConfiguration, REXMessage, REXMessageResponse } from '@bric/rex-core/types'
 import rexCorePlugin, { REXServiceWorkerModule, registerREXModule } from '@bric/rex-core/service-worker'
 import { REXContentProcessorManager } from '@bric/rex-content-processing/library'
+
+export interface REXProcessContentMessage extends REXMessage {
+  messageType: 'processContent',
+  content: any // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+export interface REXProcessContentMessageResponse extends REXMessageResponse {
+  messageType: 'processContent',
+  content: any // eslint-disable-line @typescript-eslint/no-explicit-any
+}
 
 /*
  * This class primarily exists to sync remote configuration between the remote endpoint and the actual content processors.
@@ -41,14 +51,28 @@ class REXContentProcessingModule extends REXServiceWorkerModule {
     REXContentProcessorManager.getInstance().updateConfiguration(config)
   }
 
-  handleMessage(message:any, sender:any, sendResponse:(response:any) => void):boolean { // eslint-disable-line @typescript-eslint/no-explicit-any
+  handleMessage(message:REXMessage, sender:chrome.runtime.MessageSender|null, sendResponse:(response:REXMessageResponse) => void):boolean {
     if (message.messageType == 'processContent') {
-      REXContentProcessorManager.getInstance().processContent(message.content)
+      const processMessage = message as REXProcessContentMessage
+
+      REXContentProcessorManager.getInstance().processContent(processMessage.content)
         .then((content) => {
-          sendResponse(content)
+          sendResponse({
+            messageType: 'processContent',
+            handler: 'rex-content-processing',
+            outcome: 'success',
+            content
+          } as REXProcessContentMessageResponse)
         })
         .catch((err) => {
           console.log(`[rex-content-processing] handleMessage error: ${err}`)
+
+          sendResponse({
+            messageType: 'processContent',
+            handler: 'rex-content-processing',
+            outcome: 'error',
+            error: { message: `${err}` }
+          })
         })
 
       return true

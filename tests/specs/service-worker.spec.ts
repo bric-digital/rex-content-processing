@@ -26,8 +26,8 @@ test('Processing though service worker', async ({serviceWorker}) => {
                 'Service Worker: 244-65-2352 is the number you asked for.'
               ],
             }
-          }, this, (response:any) => {
-            testResolve(response)
+          }, null, (response:any) => {
+            testResolve(response[0].content)
           })
         })
       })
